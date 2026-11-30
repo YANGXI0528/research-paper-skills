@@ -1,0 +1,25 @@
+# 只跟踪自建技能；第三方技能（academic-pptx-skill、paperbanana-skill、scientific-figure-suite、synced 等）不入库
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/LICENSE
+!/TODO.md
+!/lit-research/
+!/paper-writing/
+!/paper-critique/
+!/paper-figure/
+!/paper-slides/
+!/config/
+!/packs/
+/config/profile.md
+__pycache__/
+*.pyc
+# 密钥与本机配置一律不入库（生图接口等）；正常应放在仓库之外的 ~/.claude/secrets/
+secrets/
+.env
+.env.*
+*.key
+*.pem
+imagegen.json
+imagegen.local.*
