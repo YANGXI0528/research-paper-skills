@@ -23,7 +23,7 @@ description: 学术插图：为期刊论文、学位论文、开题报告、中�
 
 ## 配置与模块
 
-开始工作前读技能根目录（各技能目录的上一级）的 `config/profile.md`，再读其中启用的每个模块的 `packs/<模块>/paper-figure.md`，没有该文件就跳过；没有 `profile.md` 时按通用规则工作，并提示用户配置。模块按下表的小节补充本技能；机制、优先级与新经验放在哪里，见 `packs/README.md`。
+开始工作前读技能根目录（各技能目录的上一级）的 `config/profile.md`，再读其中启用的每个模块的 `packs/<模块>/paper-figure.md`，没有该文件就跳过；模块有 `facts.md`（领域事实，各技能共用）的，按本次内容涉及的场景读对应小节；没有 `profile.md` 时按通用规则工作，并提示用户配置。模块按下表的小节补充本技能；机制、优先级与新经验放在哪里，见 `packs/README.md`。
 
 | 模块中的小节 | 用在 |
 |---|---|
@@ -109,7 +109,7 @@ description: 学术插图：为期刊论文、学位论文、开题报告、中�
 - **主次**：主体最醒目，辅助元素从简、不喧宾夺主（`figure-checklist.md` 第七节）。
 - **美观与密度**：美观；论文图不松散，框里有内容而不只是名字（`figure-checklist.md` 第七节）。
 - **图标**：含义确定、全稿一致、视角正确、来源已记录且符合目标期刊与学校的规定（`figure-checklist.md` 第四节）。
-- **逐项核对** `references/figure-checklist.md`（坐标轴、图例、遮挡、示意图的几何与语义、重合数据、字体、留白密度与美观）。代码出图的用 `scripts/figtools.py` 筛查重叠、核对字体与留白，筛查之后仍要看渲染图。
+- **逐项核对** `references/figure-checklist.md`（坐标轴、图例、遮挡、示意图的几何与语义、重合数据、字体、留白密度与美观）。代码出图的用 `scripts/figtools.py` 核对坐标轴两端（`check_axes`，须为零）、筛查重叠、核对字体与留白，筛查之后仍要看渲染图。
 
 写出检查意见与**修订后的图面描述**（在原描述上修改，不推倒重写），进入下一轮。一般 2—3 轮；满意或无需修改即停止。每轮记入工作记录。
 
@@ -150,7 +150,7 @@ description: 学术插图：为期刊论文、学位论文、开题报告、中�
 | `references/journal-specs.md` | 工科常投出版社（IEEE、Elsevier、Springer、Taylor & Francis、SAGE、Wiley、MDPI）的图件规格与通用做法（2026-10-13 依官网核对） |
 | `assets/figure-brief.md` | 单张图的工作记录模板 |
 | `scripts/figlib.py` | 图库脚本：从 PDF 抽图、列表筛选、缩略图拼版、统计 |
-| `scripts/figtools.py` | matplotlib 出图辅助：字体设置（Times New Roman 与中文回退）、公式预解析、按着色像素裁剪保存、坐标区下方图例、重叠筛查；命令行 `check` 核对 PDF 字体与留白、`crop` 按内容裁剪整页 PDF |
+| `scripts/figtools.py` | matplotlib 出图辅助：字体设置（Times New Roman 与中文回退）、公式预解析、按着色像素裁剪保存、坐标区下方图例、坐标轴两端取整齐刻度（`tight_axis`）与检查（`check_axes`）、重叠筛查；命令行 `check` 核对 PDF 字体与留白、`crop` 按内容裁剪整页 PDF |
 | `scripts/imagegen.py` | 生图模型出图（路线 A）：拼提示词、调用接口出候选图、写出记录；接口未配置时只写出提示词。密钥从环境变量或仓库外的配置文件读取 |
 | `scripts/origintools.py` | Origin 出图辅助：启动与退出 Origin、按最终尺寸设字体字号与线宽、图例定位、导出并按着色像素裁剪 |
 | `NOTICE.md` | 出处与许可 |

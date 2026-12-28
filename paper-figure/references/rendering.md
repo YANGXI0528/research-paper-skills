@@ -48,7 +48,8 @@
 - 字体：脚本开头调用 `figtools.use_fonts()`，文字与数学都取 Times New Roman（`mathtext.fontset='custom'`，`'stix'` 会嵌入 STIX 字体，与正文不一致），`axes.unicode_minus=True`，`pdf.fonttype=42`、`svg.fonttype='none'`；中文图（论文与幻灯片用图）用 `use_fonts(cjk='SimSun')`，中文为宋体；模板另有规定的按模板传入。论文图字号比正文小一号。
 - 公式：画图前用 `figtools.check_mathtext([...])` 预解析全部数学字符串。mathtext 要求 `\mathsf{T}`、`\mathcal{O}` 带花括号，用 `\wedge` 而非 `\land`，不支持 `\begin{array}` 等环境（分行写或拆成几张图）。含 `$…$` 的字符串整串由 mathtext 排版，其中的中文取不到宋体：中文与公式分成相邻的两个文字对象（如轴标签写中文、旁边另放 `$t$ (s)`），或变量写成正体普通文字。脚本里批量生成公式字符串时用原始字符串（`r'...'`）。
 - 图例放在坐标区外时用 `legend_below(fig, axes, ...)`，在布局定稿（`subplots_adjust`）之后调用。
-- 渲染后运行 `report_overlaps(fig)` 筛查文字重叠与图例压线，再看 PNG 逐项核对 `figure-checklist.md`；`python figtools.py check fig.pdf` 核对嵌入字体与留白。轴范围与刻度见 `plots.md`。
+- 坐标轴：布局定稿后对每个数值轴调用 `figtools.tight_axis(ax, 'x')`、`tight_axis(ax, 'y', lo=0)`，自动取两端带数字、最贴近数据的刻度；取有限几个值的轴传 `ticks=[2, 3, 4, 5, 6]`。不手写 `set_xlim(0, 214)`、`set_ylim(0, m * 1.1)` 这类范围。
+- 保存前运行 `check_axes(fig)`（两端没有数字的轴，含局部放大图），有报出的改到零；再运行 `report_overlaps(fig)` 筛查文字重叠与图例压线，再看 PNG 逐项核对 `figure-checklist.md`；`python figtools.py check fig.pdf` 核对嵌入字体与留白。轴范围与刻度见 `plots.md`。
 - 中文标签：字体列表把 Times New Roman 放在前、中文字体放在后（`use_fonts` 即如此），西文、数字与负号取 Times New Roman，汉字回退到中文字体；数学用 mathtext 或 `usetex`，与正文公式风格一致。
 
 ## C　MATLAB（命令行运行）
@@ -58,6 +59,7 @@
 - 图窗按目标宽度设定（`'Units','inches','Position',[1 1 3.5 2.2]`），1:1 出图，避免导出后缩放导致字号失控；导出用 `exportgraphics(fig, 'x.pdf', 'ContentType', 'vector')`，四周留白已在 2 pt 以内，不必再裁。
 - 字体：`set(groot, 'defaultAxesFontName', 'Times New Roman', 'defaultTextFontName', 'Times New Roman')`。
 - 中文图：在默认的 TeX 解释器下用 `\fontname{SimSun}时间\fontname{Times New Roman}/s` 分段切换，导出的 PDF 只嵌入宋体与 Times New Roman。
+- 坐标轴：先定刻度再定范围，两者用同一组数，如 `t = 0:20:220; xticks(t); xlim(t([1 end]))`；边界上的标记不被裁掉用 `set(ax, 'Clipping', 'off')`。
 - 公式与变量用 TeX 解释器（`\it v\rm_0`）；`'Interpreter','latex'` 会嵌入 Computer Modern 字体，与正文字体不一致，要求全图 Times New Roman 时不用。
 - 导出后照常用 `figtools.py check` 核对嵌入字体与留白，看 PNG 逐项核对 `figure-checklist.md`。
 
@@ -91,7 +93,7 @@
   - `place_legend(gl, x, y)`：按坐标区比例放置图例、去掉边框；
   - `export(gp, stem, formats=('pdf', 'png'))`：导出并按着色像素裁剪，四周统一 1.5 pt，与路线 B 一致；PowerPoint 需要时可另导 `emf`（不裁剪）。
 - 字体：文字对象用 Times New Roman 作基础字体，中文经 Windows 字体链接取宋体，即中文图通行的宋体加 Times New Roman。通过 originpro 设置的文字中，`\f:` 换字体转义不生效，一个标签只用一种基础字体。导出 PDF 的字体表里，宋体字形可能记在基础字体名下，以渲染图判断字形。
-- 文字标记用 Origin 富文本：`\i(t)` 斜体、`\+(2)` 上标、`\-(k)` 下标。坐标范围与刻度用 `gl.set_xlim(起, 止, 步长)`，按 `plots.md` 取整齐刻度。
+- 文字标记用 Origin 富文本：`\i(t)` 斜体、`\+(2)` 上标、`\-(k)` 下标。坐标范围与刻度用 `gl.set_xlim(起, 止, 步长)`，起、止取首尾刻度，且（止 − 起）能被步长整除，按 `figure-checklist.md` 第一节选。
 - Origin 一次只处理一个任务，脚本串行运行。导出后照常用 `figtools.py check` 核对留白，看 PNG 逐项核对 `figure-checklist.md`。
 
 ## F　PowerPoint 原生形状（流程图、架构图）

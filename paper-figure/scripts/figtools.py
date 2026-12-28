@@ -2,11 +2,13 @@ r"""matplotlib helpers for journal figures: ink cropping, legends under the axes
 
 Import from a plotting script (add this folder to sys.path or copy the file next to it):
 
-    from figtools import use_fonts, check_mathtext, save_cropped, legend_below, report_overlaps
+    from figtools import use_fonts, check_mathtext, save_cropped, legend_below, report_overlaps, tight_axis, check_axes
     use_fonts()                          # Times New Roman text and math; use_fonts(cjk='SimSun') for Chinese figures
     assert not check_mathtext([r'\mathbf{x}_k^{\mathsf{T}}'])   # parse all math strings before drawing
     legend_below(fig, axes, handles, labels, ncol=3, frameon=False)
+    tight_axis(ax, 'x'); tight_axis(ax, 'y', lo=0)   # limits on labelled ticks, no blank ends
     report_overlaps(fig)                 # prints overlapping texts / legend over data
+    check_axes(fig)                      # prints axes whose ends carry no tick label
     save_cropped(fig, 'out/fig_name')    # writes fig_name.pdf and fig_name.png
 
 Command line check of a finished PDF (fonts, outer white margins, PNG preview):
@@ -23,7 +25,9 @@ from pathlib import Path
 
 import numpy as np
 import matplotlib
+import matplotlib.font_manager
 import matplotlib.pyplot as plt
+import matplotlib.ticker
 from matplotlib.transforms import Bbox
 
 PAD_IN = 1.5 / 72  # 1.5 pt on every side
@@ -172,6 +176,165 @@ def report_overlaps(fig, tol_px=0.5):
                     hits += 1
     print(f'{hits} overlap(s) flagged; check the rendered image as well.')
     return hits
+
+
+# step mantissas for tight_axis, with a small penalty for the less familiar ones
+_STEPS = {1: 0, 2: 0, 2.5: 0.01, 5: 0, 3: 0.03, 4: 0.03, 6: 0.04}
+
+
+def nice_ticks(dmin, dmax, nmin=4, nmax=8):
+    """Evenly spaced round ticks whose first and last values enclose [dmin, dmax] most closely."""
+    if not (np.isfinite(dmin) and np.isfinite(dmax)) or dmax <= dmin:
+        raise ValueError(f'need finite dmin < dmax, got {dmin}, {dmax}')
+    span, best = dmax - dmin, None
+    for e in range(int(np.floor(np.log10(span))) - 2, int(np.floor(np.log10(span))) + 2):
+        for m, penalty in _STEPS.items():
+            step = m * 10.0 ** e
+            a, b = np.floor(dmin / step + 1e-9), np.ceil(dmax / step - 1e-9)
+            n = int(b - a) + 1
+            if nmin <= n <= nmax:
+                blank = ((b - a) * step - span) / span
+                score = blank + penalty + 0.01 * max(0, n - 6)
+                if best is None or score < best[0] - 1e-12:
+                    best = (score, np.round(np.arange(n) * step + a * step, 12))
+    if best is None:
+        raise ValueError(f'no round ticks for [{dmin}, {dmax}] with {nmin}-{nmax} ticks')
+    return best[1]
+
+
+def _axis_data(ax, which):
+    """Plotted values along one axis: lines, scatters, bars and fills; axhline/axvline spans are skipped."""
+    k = 0 if which == 'x' else 1
+    out = []
+    for ln in ax.get_lines():
+        if ln.get_visible() and ln.get_transform().contains_branch_seperately(ax.transData)[k]:
+            out.append(np.asarray(ln.get_xdata() if k == 0 else ln.get_ydata(), float))
+    for col in ax.collections:
+        if not col.get_visible():
+            continue
+        off = np.ma.filled(np.ma.asarray(col.get_offsets(), float), np.nan)
+        if col.get_offset_transform().contains_branch(ax.transData) and off.size:
+            out.append(off.reshape(-1, 2)[:, k])
+        elif col.get_transform().contains_branch_seperately(ax.transData)[k]:
+            out += [q.vertices[:, k] for q in col.get_paths() if len(q.vertices)]
+    for q in ax.patches:
+        if q.get_visible() and q.get_transform().contains_branch_seperately(ax.transData)[k]:
+            out.append(q.get_transform().transform_path(q.get_path()).transformed(
+                ax.transData.inverted()).vertices[:, k])
+    v = np.concatenate([np.ravel(a) for a in out]) if out else np.array([])
+    return v[np.isfinite(v)]
+
+
+def _tick_room(ax, which, a, b):
+    """Number of tick labels that fit side by side on this axis, between 5 and 12."""
+    box = ax.get_window_extent()
+    size = matplotlib.font_manager.FontProperties(size=plt.rcParams[f'{which}tick.labelsize']).get_size_in_points()
+    length = (box.width if which == 'x' else box.height) * 72 / ax.get_figure().dpi
+    chars = max(len(f'{v:.3g}') for v in (a, b))
+    room = size * (0.5 * chars + 0.6 if which == 'x' else 1.8)
+    return int(np.clip(length // room + 1, 5, 12))
+
+
+def tight_axis(ax, which='y', data=None, lo=None, hi=None, ticks=None, nmin=4, nmax=None):
+    """End the axis on labelled ticks that enclose the data as closely as round values allow.
+
+    data    values on this axis; default: everything already plotted (call after plotting)
+    lo, hi  force an end, e.g. lo=0, or hi=100 for a percentage
+    ticks   explicit tick values, e.g. the sampled settings [2, 3, 4, 5, 6]; the axis ends on the first and last
+    nmax    most ticks allowed; default: as many labels as fit, so call after the figure size and layout are set
+    Log axes use the 1-3-10 series (whole decades beyond three decades). For category axes set the
+    limits to half a cell outside the first and last category instead.
+    Markers sitting on an end are drawn whole (clip_on=False). Data beyond a forced end raises an error.
+    """
+    axis = ax.xaxis if which == 'x' else ax.yaxis
+    v = _axis_data(ax, which) if data is None else np.asarray(data, float).ravel()
+    v = v[np.isfinite(v)]
+    log = axis.get_scale() == 'log'
+    if log:
+        v = v[v > 0]
+    if ticks is None:
+        if not v.size:
+            raise ValueError('no data on this axis; pass data= or ticks=')
+        a, b = (v.min() if lo is None else lo), (v.max() if hi is None else hi)
+        if log:
+            e = np.arange(np.floor(np.log10(a)) - 1, np.ceil(np.log10(b)) + 2)
+            c = 10.0 ** e if np.log10(b / a) > 3 else np.sort(np.r_[10.0 ** e, 3 * 10.0 ** e])
+            ticks = c[np.searchsorted(c, a * (1 + 1e-9), 'right') - 1: np.searchsorted(c, b * (1 - 1e-9)) + 1]
+        else:
+            ticks = nice_ticks(a, b, nmin, nmax or _tick_room(ax, which, a, b))
+    ticks = np.asarray(ticks, float)
+    tol = 1e-9 * max(abs(ticks[0]), abs(ticks[-1]))
+    if v.size and (v.min() < ticks[0] - tol or v.max() > ticks[-1] + tol):
+        raise ValueError(f'data [{v.min():g}, {v.max():g}] exceed the axis [{ticks[0]:g}, {ticks[-1]:g}]')
+    axis.set_major_locator(matplotlib.ticker.FixedLocator(ticks))
+    if log:
+        axis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda t, _: f'{t:g}')
+                                 if 1e-3 <= ticks[0] and ticks[-1] <= 1e4 else matplotlib.ticker.LogFormatterMathtext())
+        axis.set_minor_locator(matplotlib.ticker.NullLocator())
+    (ax.set_xlim if which == 'x' else ax.set_ylim)(ticks[0], ticks[-1])
+    for ln in ax.get_lines():
+        ln.set_clip_on(False)
+    for col in ax.collections:
+        if isinstance(col, matplotlib.collections.PathCollection):
+            col.set_clip_on(False)
+    return ticks
+
+
+def check_axes(fig, tol=0.005):
+    """Print every axis whose end carries no tick label, inset axes included; returns the number of hits.
+
+    Skipped: hidden axes, images, and category axes (text labels) that end half a cell outside.
+    An end without a number leaves the reader a stretch of axis that cannot be read off.
+    """
+    fig.canvas.draw()
+    todo, seen, hits = list(fig.axes), set(), 0
+    while todo:
+        ax = todo.pop(0)
+        if id(ax) in seen:
+            continue
+        seen.add(id(ax))
+        todo += ax.child_axes
+        if not ax.get_visible() or not ax.axison or hasattr(ax, '_colorbar') or ax.name != 'rectilinear':
+            continue
+        for which, axis in (('x', ax.xaxis), ('y', ax.yaxis)):
+            if not axis.get_visible():
+                continue
+            t = axis.get_transform()
+            a, b = sorted(t.transform(np.asarray(axis.get_view_interval(), float)))
+            # shared axes may hide their labels on inner panels: judge by the label text, not its visibility
+            pairs = [(loc, text) for which_ticks in (False, True) for loc, text in
+                     zip(axis.get_ticklocs(minor=which_ticks),
+                         (axis.get_minor_formatter() if which_ticks else axis.get_major_formatter())
+                         .format_ticks(axis.get_ticklocs(minor=which_ticks)))]
+            if not pairs:
+                continue
+            pos = t.transform(np.array([p[0] for p in pairs], float))
+            keep = [(q, p[1]) for q, p in zip(pos, pairs) if a - tol * (b - a) <= q <= b + tol * (b - a) and p[1].strip()]
+            if not keep:
+                if any(p[1].strip() for p in pairs):
+                    print(f'axis without labelled ticks: {which} of {ax.get_title() or ax.get_ylabel() or "axes"!r}')
+                    hits += 1
+                continue
+            q = np.array([k[0] for k in keep])
+            left, right = (q.min() - a) / (b - a), (b - q.max()) / (b - a)
+            if any(_is_word(k[1]) for k in keep):
+                cell = np.diff(np.sort(q)).min() / (b - a) if len(q) > 1 else 1
+                if max(left, right) <= 0.75 * cell + tol:
+                    continue
+            for side, gap in (('low', left), ('high', right)):
+                if gap > tol:
+                    name = ax.get_xlabel() if which == 'x' else ax.get_ylabel()
+                    print(f'{which} axis {name!r}: {gap:.0%} blank at the {side} end, '
+                          f'limits {tuple(float(f"{x:.6g}") for x in axis.get_view_interval())}')
+                    hits += 1
+    print(f'{hits} axis end(s) without a labelled tick.')
+    return hits
+
+
+def _is_word(label):
+    import re
+    s = re.sub(r'\\(?:mathdefault|mathrm|times|cdot)|[\s${}^_.,+\-−×⋅0-9eE%]', '', label)
+    return bool(s)
 
 
 def _font_embedded(doc, xref, subtype):

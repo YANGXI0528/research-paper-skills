@@ -3,4 +3,4 @@
 - 类型：方法。
 - 范围：多车规划、多智能体协同与冲突消解；集中式与分布式方法；多智能体学习的训练与执行方式。
 - 分界：单车层面的问题设定、约束与评价归规划与控制模块；学习方法本身的共性问题归学习方法模块。
-- 文件：`paper-writing.md`（例子）、`paper-critique.md`（内容审查）、`paper-figure.md`（图库标签）、`paper-slides.md`（例子）。
+- 文件：`paper-writing.md`（论断与证据、例子）、`paper-critique.md`（内容审查、例子）、`paper-figure.md`（图库标签）、`paper-slides.md`（例子）。
