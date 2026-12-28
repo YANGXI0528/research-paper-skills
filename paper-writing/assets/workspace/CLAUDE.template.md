@@ -27,7 +27,7 @@
 | 意见台账 | `<源文件目录>/docs/reviews/` | 每轮意见一个文件，含状态 | 收到或处理意见时 |
 | 待办 | `<源文件目录>/docs/todo.md` | 未完成事项：一事一条，写事项与指向，不记日期与经过 | 随时 |
 | 更新记录 | `<源文件目录>/docs/changelog.md` | 重大变化；工具与技能的变化不记 | 每次重大落稿 |
-| 投稿台账 | `<源文件目录>/docs/submission.md` | 目标期刊要求、按章节汇总的 AI 使用记录、投稿前核对 | 选定期刊时；落稿时更新 AI 使用记录；投稿前 |
+| 投稿台账 | `<源文件目录>/docs/submission.md` | 目标期刊要求、AI 使用记录（只记工具与用途）、投稿前核对 | 选定期刊时；投稿前 |
 | 书目 | `<源文件目录>/refs.bib` | 唯一书目源，只收正文已引用的条目 | 正文新引文献时 |
 | 文献库 | `<源文件目录>/references/` | 说明（入库，含原文依据与不支撑的说法）与全文 PDF（不入库） | 新增文献或审读章节时 |
 | 图件 | `<源文件目录>/figures/` | 登记表 `README.md`（含项目图件约定）、工作记录 `briefs/<标签>.md`、源码与草稿 `drafts/<标签>/` | 新增或修改图时 |
@@ -88,7 +88,7 @@
 3. `python ~/.claude/skills/paper-critique/scripts/manuscript_check.py <主文件> --terms <docs>/glossary.md --notation <docs>/notation.md --bib <refs.bib> --log <主文件>.log --pdf <主文件>.pdf`，逐条看上下文处理本次改动范围内的问题；「一符一义」「一下标一义」「版式补充」「编译日志」「公式编号单独成行」各节清零或逐条说明。引用体例、文献著录与版式对照「写作约定」中的写作格式说明与模板核对（paper-critique `references/format-checks.md` 第四、五节）。
 4. `python ~/.claude/skills/paper-writing/scripts/library.py refresh` 与 `check`；所涉文献的说明补写「使用内容」「原文依据」，核对中发现的误读写进「不支撑」。
 5. 对照 storyline 的对应关系与锁定口径；新偏移记入偏移清单。
-6. 更新 reviews 状态、todo、glossary、notation、evidence（只记自有事实与正文删去的细节数值）、figures/README.md、投稿台账的 AI 使用记录；重大变化记入 changelog。
+6. 更新 reviews 状态、todo、glossary、notation、evidence（只记自有事实与正文删去的细节数值）、figures/README.md；重大变化记入 changelog。
 
 ## 技能
 

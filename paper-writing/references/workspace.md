@@ -18,7 +18,7 @@
 | `docs/reviews/` | 意见台账：每轮外部或内部意见一个文件，含逐条状态 | 收到或处理意见时 |
 | `docs/todo.md` | 未完成事项：一事一条，写事项与指向，不记日期与经过；别处已登记的（偏移、待定用词、意见、图件）只写指向 | 随时 |
 | `docs/changelog.md` | 重大变化：题目、问题与贡献对应、结构、核心口径、文档体系；一事一两行，注日期与提交号 | 每次重大落稿 |
-| `docs/submission.md` | 投稿台账：规模预算（页数、参考文献数、图表数）、候选期刊、目标期刊要求摘录（附官方出处与核对日期）、按章节汇总的 AI 使用记录、投稿前核对结果（见 `submission.md`） | 选定或更换期刊时；落稿时更新 AI 使用记录；投稿前 |
+| `docs/submission.md` | 投稿台账：规模预算（页数、参考文献数、图表数）、候选期刊、目标期刊要求摘录（附官方出处与核对日期）、AI 使用记录（只记工具与用途）、投稿前核对结果（见 `submission.md`） | 选定或更换期刊时；投稿前 |
 | `refs.bib` | 唯一书目源，只收正文已引用的条目 | 正文新引文献时 |
 | `references/` | 每篇被引文献一个说明 `<bibkey>.md`（入库）：正文引用位置（脚本生成）、使用内容、原文依据（页码与原文）、不支撑（原文不支持、容易误写的说法）；有全文的另存 `<bibkey>.pdf`（不入库）；`README.md` 为自动索引 | 新增文献或审读章节时 |
 | `figures/README.md` | 图件登记：图号、标签、状态、源文件与工作记录的位置；「项目图件约定」一节（尺寸、字体字号、色板与语义配色、连线、容器、图标） | 新增图或图的状态变化时 |
@@ -76,7 +76,7 @@
   2. 运行形式检查：`python ~/.claude/skills/paper-critique/scripts/manuscript_check.py <主文件> --terms docs/glossary.md --notation docs/notation.md --bib refs.bib --log <主文件>.log --pdf <主文件>.pdf`；「一符一义」「一下标一义」「版式补充」「编译日志」「公式编号单独成行」各节在落稿范围内清零或逐条说明；引用体例、文献著录与版式对照「写作约定」中的写作格式说明与模板核对（paper-critique `references/format-checks.md` 第四、五节）；
   3. 运行文献库维护：`python ~/.claude/skills/paper-writing/scripts/library.py refresh` 与 `check`；所涉文献的说明补写「使用内容」「原文依据」，核对中发现的误读写进「不支撑」；
   4. 对照 storyline 第三、五节（对应关系与锁定口径），新发现的偏移记入偏移清单；
-  5. 更新相应台账：reviews 的状态、todo、glossary、notation、evidence（只记自有事实）、figures/README.md（图的状态）、submission.md 的 AI 使用记录（按章节汇总）；重大变化记入 changelog。
+  5. 更新相应台账：reviews 的状态、todo、glossary、notation、evidence（只记自有事实）、figures/README.md（图的状态）；重大变化记入 changelog。
 
 ## 文献库脚本
 

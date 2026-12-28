@@ -148,7 +148,7 @@ python ~/.claude/skills/paper-writing/scripts/audit_workspace.py <源文件目�
 
 ## 投稿前
 
-投稿、改元数据（C 级）或换投期刊时，读 `references/submission.md`：选刊（列候选清单供作者与导师商定），逐项核对收稿范围、期刊格式、语言、标题与关键词、作者信息、AI 使用声明、文献时效与自引、文字重合、可拓展性与投稿信，按投稿系统的要求备齐材料，结果记入投稿台账 `docs/submission.md`；完成后调用 paper-critique 的编辑初审（`references/desk-check.md`）独立核对一遍。AI 声明依据投稿台账的「AI 使用记录」如实写，措辞与范围由作者确认。
+投稿、改元数据（C 级）或换投期刊时，读 `references/submission.md`：选刊（列候选清单供作者与导师商定），逐项核对收稿范围、期刊格式、语言、标题与关键词、作者信息、AI 使用声明、文献时效与自引、文字重合、可拓展性与投稿信，按投稿系统的要求备齐材料，结果记入投稿台账 `docs/submission.md`；完成后调用 paper-critique 的编辑初审（`references/desk-check.md`）独立核对一遍。投稿信用 `assets/cover-letter/cover_letter.tex` 起草；AI 声明按第五节的范本写到用途这一级，内容属实，措辞与范围由作者定。
 
 ## 审稿回复
 

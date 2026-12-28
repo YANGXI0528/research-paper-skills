@@ -1,0 +1,61 @@
+% 投稿信模板。用法见 references/submission.md 第九节。
+% [ ] 内逐项替换；标「可选」的段落不适用就整段删去；定稿前删去全部注释。控制在一页，推荐审稿人多时可到两页。
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage[top=1.5cm,bottom=1.5cm,left=2.0cm,right=2.0cm]{geometry}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\pagestyle{empty}
+\begin{document}
+
+[Month Day, Year]
+
+Editor-in-Chief\\
+{}[Journal Name]
+
+Dear Editor-in-Chief,
+
+% 1 投稿意向：题名与稿件完全一致，文章类型用该刊的叫法
+We are pleased to submit our manuscript entitled ``[Title]'' for consideration as a [Regular Paper] in [Journal Name].
+
+% 2 问题与方法：场景与困难两句，现有做法为什么不够一句，本文提出什么一句
+[Application and its practical difficulty.] [Why existing approaches fall short.] The manuscript proposes [method], which [what it does and what this makes possible]. Its main contributions are:
+\begin{enumerate}[leftmargin=*,itemsep=0.3em,topsep=0pt]
+  \item {}[Contribution 1: what is new, and what it achieves.]
+  \item {}[Contribution 2.]
+\end{enumerate}
+
+% 3 关键结果：两到四个数字，带试验条件与对照对象，与正文逐一核对
+On [test set and conditions], [method] [main result], compared with [value] for [baseline]. [Second result.] [Real-world test result, if any.]
+
+% 4 与期刊的契合：说明主题在收稿范围内，点出该刊近年的同类工作
+The manuscript addresses [topic], which is within the scope of the journal. It builds on recent work published in this journal on [topic A] and [topic B].
+
+% 5 可选：预印本
+An earlier version of this work was posted as a preprint on [server] on [date] under the title ``[Preprint title]'' ([ID or URL]). It has not been published in any journal or conference proceedings. The present manuscript adds [new method, proof, experiments]. [Reused or redrawn figures, if any.]
+
+% 5 可选：会议版本、中文发表，或本团队在该刊的相近论文
+Some of the authors have published a related paper, ``[Title]'' ([journal or conference, DOI]). That paper concerns [its problem]. The present manuscript concerns [this problem]; its [method, experiments, and results] are new.
+
+% 6 声明：逐项按实际情况保留
+This manuscript is original, has not been published previously, and is not under consideration for publication elsewhere. All authors have approved the manuscript and agree with its submission. The authors declare no conflicts of interest. The use of AI tools is disclosed in the [Acknowledgment]. [The data that support the findings of this study are available from the corresponding author upon reasonable request.]
+
+% 7 可选：投稿系统没有推荐审稿人栏目时才写
+We would like to suggest the following reviewers, who have expertise in this field and no conflict of interest with the authors:
+\begin{enumerate}[leftmargin=*,itemsep=0.2em,topsep=0pt]\raggedright
+  \item {}[Name], [Title], [Department, University, Country].\\
+  E-mail: [address]. Expertise: [two or three topics].
+\end{enumerate}
+
+Thank you for your consideration.
+
+Sincerely,
+
+[Name] (corresponding author), on behalf of all authors\\
+{}[Department, University]\\
+{}[City, Postcode, Country]\\
+E-mail: [institutional address]
+\end{document}

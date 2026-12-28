@@ -6,7 +6,7 @@
 
 核心规则对各研究方向通用；只在某个应用领域或某类方法中成立的知识，写成可插拔的**模块**。仓库自带作者所在方向的五个模块（矿山、自动驾驶、规划与控制、多智能体协同、学习方法），换一个方向的用户，可以只用核心规则，或按「增加新领域或新方法」写自己的模块。
 
-- 版本：v1.2（2026-12-28）
+- 版本：v1.3（2026-12-29）
 - 许可：MIT（见「许可与致谢」）
 
 ## 目录
@@ -112,7 +112,7 @@ conda run -n env_paper_tools python -I ~/.claude/skills/paper-critique/scripts/m
 - **呈现规则**（`references/presentation.md`）：主线优先、细节从简；陈述句，不写防御性表述；每句承担信息功能；不留纠错痕迹；展示优势，局限集中写在讨论；实验不写成技术报告；理论用参数、实验用数字。
 - **术语查证**（`references/terminology.md`）：新术语按标准、领域文献、术语在线、本文定义的顺序查证，记入术语表「来源」列。
 - **交付前核对**：术语、符号、数字、引文、格式与模板逐项核对，运行 `manuscript_check.py` 与 `library.py`。
-- **投稿准备**（`references/submission.md`）：收稿范围、格式、语言、作者信息、AI 使用声明（IEEE、Elsevier、Springer Nature、MDPI）、文献时效与自引、文字重合自检、可拓展性、投稿信、选刊。
+- **投稿准备**（`references/submission.md`）：收稿范围、格式、语言、作者信息、AI 使用声明（IEEE、Elsevier、Springer Nature、MDPI、SAGE）、文献时效与自引、文字重合自检、可拓展性、投稿信、选刊。
 
 | 文件 | 用途 |
 |---|---|
@@ -122,6 +122,7 @@ conda run -n env_paper_tools python -I ~/.claude/skills/paper-critique/scripts/m
 | `scripts/pdf_diff.py` | `old.pdf new.pdf out.pdf [--baseline 说明]`：在新版 PDF 上标注改动（新增、改写高亮，删除批注），覆盖前备份作者已加的批注；中文按词块比对 |
 | `references/` | 工作区、主线、文体、段落与论证、论断与证据、呈现、中英文行文、术语查证、投稿、改动控制、审稿回复 |
 | `assets/workspace/` | 工作区模板，含项目 `CLAUDE.template.md` 与投稿台账 |
+| `assets/cover-letter/` | 投稿信 LaTeX 模板 |
 
 ### paper-critique：学术评审
 
