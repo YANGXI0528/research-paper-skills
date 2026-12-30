@@ -9,7 +9,7 @@
 | # | 退稿理由 | 检查做法 | 工具 | 严重度 |
 |---|---|---|---|---|
 | 1 | 超出收稿范围（Out of Scope） | 对照 aims & scope：问题、方法、贡献类型是否在范围内；引言与相关工作是否回应了该刊近 3 年的同主题论文；投稿信是否写明与期刊主题的联系 | 期刊官网；IEEE Xplore 等按出版物检索 | 阻断 |
-| 2 | 严重格式问题（Extensive Formatting Issues） | 模板、页数、摘要字数、关键词、标题层级、参考文献格式、作者简介，逐项对照作者指南；交叉引用、编号、悬空引用 | `manuscript_check.py`；投稿台账第一节 | 阻断 |
+| 2 | 严重格式问题（Extensive Formatting Issues） | 模板、页数、摘要字数、关键词、标题层级、参考文献格式、作者简介，逐项对照作者指南；交叉引用、编号、悬空引用；给了 LaTeX 上传包的，看有无残留的说明性注释、旧文字与无关文件（排版用的 `%` 不算） | `manuscript_check.py`；投稿台账第一节 | 阻断 |
 | 3 | 语言质量（English Language Issues） | 摘要、引言首尾段、结论逐句读：冠词、时态、名词堆叠、悬垂修饰、汉式套语、AI 高频风格词；长句与重复片段 | `manuscript_check.py` 的套话与风格词、长句；paper-writing `prose-en.md` | 普遍出现为阻断，零星为次要 |
 | 4 | 图表格式（Incorrect Format of Tables/Figures） | 表：表题位置（IEEE 在上）、三线表、单位写在表头、小数位一致、表注、每张表都被引用；图：分辨率、字号、坐标轴与图例、配色、图题与正文一致 | `manuscript_check.py` 的表格检查；paper-figure 的图件清单 | 主要 |
 | 5 | 作者背景（Background of Author: Publication Record/Email） | 通讯作者是否用机构邮箱；全体作者是否有 ORCID；单位名称是否一致、与基金一致。发表记录不评 | 稿件首页与投稿台账 | 次要（机构邮箱缺失时提示） |

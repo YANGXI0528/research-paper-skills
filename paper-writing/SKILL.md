@@ -148,7 +148,7 @@ python ~/.claude/skills/paper-writing/scripts/audit_workspace.py <源文件目�
 
 ## 投稿前
 
-投稿、改元数据（C 级）或换投期刊时，读 `references/submission.md`：选刊（列候选清单供作者与导师商定），逐项核对收稿范围、期刊格式、语言、标题与关键词、作者信息、AI 使用声明、文献时效与自引、文字重合、可拓展性与投稿信，按投稿系统的要求备齐材料，结果记入投稿台账 `docs/submission.md`；完成后调用 paper-critique 的编辑初审（`references/desk-check.md`）独立核对一遍。投稿信用 `assets/cover-letter/cover_letter.tex` 起草；AI 声明按第五节的范本写到用途这一级，内容属实，措辞与范围由作者定。
+投稿、改元数据（C 级）或换投期刊时，读 `references/submission.md`：选刊（列候选清单供作者与导师商定），逐项核对收稿范围、期刊格式、语言、标题与关键词、作者信息、AI 使用声明、文献时效与自引、文字重合、可拓展性与投稿信，按投稿系统的要求备齐材料，结果记入投稿台账 `docs/submission.md`；完成后调用 paper-critique 的编辑初审（`references/desk-check.md`）独立核对一遍。投稿信用 `assets/cover-letter/cover_letter.tex` 起草；AI 声明按第五节的范本写到用途这一级，内容属实，措辞与范围由作者定。用 LaTeX 写的稿件，上传的源文件用 `scripts/clean_tex.py` 生成，不留非必要的注释（第十二节）。
 
 ## 审稿回复
 
@@ -179,6 +179,7 @@ python ~/.claude/skills/paper-writing/scripts/audit_workspace.py <源文件目�
 | `scripts/init_workspace.py` | 建立工作区，只补建缺失文件 |
 | `scripts/library.py` | 文献库维护：check 与 refresh |
 | `scripts/pdf_diff.py` | 在新版 PDF 上标注相对旧版的改动（新增、改写黄底，删除批注），供作者按 PDF 审读；覆盖输出前备份作者已加的批注 |
+| `scripts/clean_tex.py` | 生成干净的 LaTeX 上传包：只收编译用到的文件，删注释，编译核对版面不变；原稿不改 |
 | `references/mainline.md` | 主线与创新点：讨论什么、怎么讨论、贡献怎么定、方法与领域结合、规模预算、实验与主线 |
 | `references/genres.md` | 各文体各节的读者功能、要回答的问题、常见缺陷；开题报告的问题三层写法与完成度、中期报告的写法、学位论文综述的组织与版式；学位论文与期刊论文的差别 |
 | `references/paragraph-and-argument.md` | 段落约定、写前逻辑检查、段间衔接、研究空缺与对照工作的写法 |
@@ -188,7 +189,7 @@ python ~/.claude/skills/paper-writing/scripts/audit_workspace.py <源文件目�
 | `references/prose-en.md` | 英文行文规范 |
 | `references/change-control.md` | 改动分级、影响扫描、锁定口径、版本留底与交接、处理作者批注 |
 | `references/terminology.md` | 术语查证：来源层级（标准、领域文献、术语在线、本文定义）、各来源用法、自造词规则、按读者选词 |
-| `references/submission.md` | 投稿准备：收稿范围、格式、语言、作者信息、AI 声明（各出版社政策）、文献画像、文字重合自检、可拓展性、投稿信、选刊、标题与关键词、投稿系统材料与前期发表 |
+| `references/submission.md` | 投稿准备：收稿范围、格式、语言、作者信息、AI 声明（各出版社政策）、文献画像、文字重合自检、可拓展性、投稿信、选刊、标题与关键词、投稿系统材料、LaTeX 源文件清理与前期发表 |
 | `references/reviewer-response.md` | 审稿回复 |
 
 形式与表达检查脚本（`scripts/manuscript_check.py`，含 `--refs-profile` 文献画像）、文字重合自检脚本（`scripts/similarity_check.py`）与独立审查流程（`references/independent-check.md`）放在 paper-critique，两个技能共用。

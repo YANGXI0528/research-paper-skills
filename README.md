@@ -6,7 +6,7 @@
 
 核心规则对各研究方向通用；只在某个应用领域或某类方法中成立的知识，写成可插拔的**模块**。仓库自带作者所在方向的五个模块（矿山、自动驾驶、规划与控制、多智能体协同、学习方法），换一个方向的用户，可以只用核心规则，或按「增加新领域或新方法」写自己的模块。
 
-- 版本：v1.3（2026-12-29）
+- 版本：v1.3.1（2026-12-30）
 - 许可：MIT（见「许可与致谢」）
 
 ## 目录
@@ -120,6 +120,7 @@ conda run -n env_paper_tools python -I ~/.claude/skills/paper-critique/scripts/m
 | `scripts/audit_workspace.py` | `<源文件目录> [--repo 仓库根]`：只读，报告工作区齐全、缺失或部分存在 |
 | `scripts/library.py` | `check` 检查文献库说明与正文引用是否一致；`refresh` 重建引用位置与索引；递归读取子 `.aux`，被引篇数骤减时不覆盖索引 |
 | `scripts/pdf_diff.py` | `old.pdf new.pdf out.pdf [--baseline 说明]`：在新版 PDF 上标注改动（新增、改写高亮，删除批注），覆盖前备份作者已加的批注；中文按词块比对 |
+| `scripts/clean_tex.py` | `<主文件.tex> --out <空目录> [--zip] [--also 自写.sty]`：生成 LaTeX 上传包，只收编译用到的文件，删去注释、注释掉的旧文字与书目条目外的内容，保留排版用的 `%`；编译后逐页核对版面与清理前一致才打包，原稿不改 |
 | `references/` | 工作区、主线、文体、段落与论证、论断与证据、呈现、中英文行文、术语查证、投稿、改动控制、审稿回复 |
 | `assets/workspace/` | 工作区模板，含项目 `CLAUDE.template.md` 与投稿台账 |
 | `assets/cover-letter/` | 投稿信 LaTeX 模板 |
@@ -303,6 +304,7 @@ lit-research ──文献与依据──▶ paper-writing ──候选文字─�
 | `library.py`、`init_workspace.py`、`audit_workspace.py`、`imagegen.py` | 只用标准库 |
 | `crossref_lookup.py` | requests；需联网访问 api.crossref.org |
 | `similarity_check.py`、`pdf_diff.py`、`figlib.py` | PyMuPDF |
+| `clean_tex.py` | PyMuPDF；TeX 发行版（与稿件所用引擎一致） |
 | `figtools.py` | numpy、matplotlib；`check` 与 `crop` 需 PyMuPDF |
 | `origintools.py` | originpro、PyMuPDF、Pillow、numpy；需本机已授权的 Origin 2021 及以上 |
 | `pptx_tool.py`、`slidekit.py` | python-pptx、Pillow、PyMuPDF；`render` 与 `audit` 需 pywin32 与桌面版 PowerPoint |
